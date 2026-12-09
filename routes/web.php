@@ -24,6 +24,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/extruion', [ExtruisionController::class, 'index'])->name('extrusion.index');
     Route::get('/extruion', [ExtruisionController::class, 'index'])->name('extrusion.index');
     Route::get('/extrusion/54_2', [ExtruisionController::class, 'view54_2'])->name('extrusion.view54_2');
+    Route::get('/extrusion/maquina/{slug}', [ExtruisionController::class, 'viewMaquina'])->name('extrusion.maquina');
+    Route::get('/extrusion/maquina/{slug}/productos', [ReporteProcesoExtrusionController::class, 'productosPorMaquina'])->name('extrusion.maquina.productos');
 
     
   

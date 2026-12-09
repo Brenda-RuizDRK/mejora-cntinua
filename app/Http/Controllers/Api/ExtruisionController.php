@@ -30,6 +30,13 @@ class ExtruisionController extends Controller
         ]);
     }
 
+    public function viewMaquina(string $slug)
+    {
+        $maquina = config('extrusores.' . $slug);
+        abort_unless($maquina, 404);
+        return Inertia::render('Extrusion/54_2/Ext54_2', ['maquina' => $maquina, 'slug' => $slug]);
+    }
+
     public  function view54_2(){
         return Inertia::render('Extrusion/54_2/Ext54_2', [
            

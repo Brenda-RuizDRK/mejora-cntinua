@@ -220,6 +220,18 @@ public function indexAcciones()
 
 public function productosEXT54()
 {
+    return $this->consultarProductosMaquina('EXT54-II');
+}
+
+public function productosPorMaquina(string $slug)
+{
+    $maquina = config('extrusores.' . $slug);
+    abort_unless($maquina, 404);
+    return $this->consultarProductosMaquina($maquina);
+}
+
+private function consultarProductosMaquina(string $maquina)
+{
     try {
         $reportes = ReporteProcesoExtrude::with([
             'etiquetaProduccion.producto2:id,nombre,clave',
@@ -229,11 +241,9 @@ public function productosEXT54()
                       ->latest('id');
             }
         ])
-        ->where('maquina', 'EXT54-II')
+        ->where('maquina', $maquina)
         ->where('status', 'Activo')
         ->get()
-        // 🔹 Solo incluimos reportes que tengan al menos una acción válida
-        ->filter(fn($reporte) => $reporte->acciones->isNotEmpty())
         ->map(function ($reporte) {
             $accionActiva = $reporte->acciones->first();
             return [
