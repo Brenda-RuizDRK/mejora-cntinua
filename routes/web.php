@@ -60,3 +60,10 @@ Route::get('/reporte-proceso-extrude/acciones/ext54',
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware('auth')->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/extrusion/procesos', [\App\Http\Controllers\Api\MonitorExtrusionController::class, 'procesos']);
+    Route::get('/extrusion/acciones-activas', [\App\Http\Controllers\Api\MonitorExtrusionController::class, 'acciones']);
+});
+
+Route::get('/aviso-privacidad', function () { return Inertia::render('AvisoPrivacidad'); })->name('aviso.privacidad');
