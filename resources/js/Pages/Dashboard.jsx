@@ -1,42 +1,37 @@
 ﻿import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, usePage } from "@inertiajs/react";
-import { ArrowRight, Factory, LayoutDashboard, History, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, Factory, History, LayoutDashboard } from "lucide-react";
 
 export default function Dashboard() {
     const { auth } = usePage().props;
     const accesos = [
-        { label: "Extrusores", description: "Consulta los equipos y registra los procesos de producción.", routeName: "extrusion.index", icon: Factory, tone: "bg-sky-50 text-sky-700", number: "01" },
+        { label: "Extrusores", description: "Consulta los equipos y registra sus procesos.", routeName: "extrusion.index", icon: Factory, tone: "bg-sky-50 text-sky-700", number: "01" },
         { label: "Dashboard de extrusión", description: "Da seguimiento a la actividad de las máquinas.", routeName: "dashboard.extrusion", icon: LayoutDashboard, tone: "bg-teal-50 text-teal-700", number: "02" },
-        { label: "Historial", description: "Explora los movimientos registrados en producción.", routeName: "reporte.extrude.historial", icon: History, tone: "bg-amber-50 text-amber-700", number: "03" },
+        { label: "Historial", description: "Consulta los movimientos registrados en producción.", routeName: "reporte.extrude.historial", icon: History, tone: "bg-amber-50 text-amber-700", number: "03" },
+        { label: "Reportes", description: "Analiza los datos de producción y paros.", routeName: "reportes.extrusion", icon: BarChart3, tone: "bg-violet-50 text-violet-700", number: "04" },
     ];
 
     return (
         <AuthenticatedLayout>
             <Head title="Inicio" />
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
-                <section className="relative overflow-hidden rounded-3xl bg-[#173f5d] px-6 py-9 text-white shadow-[0_18px_45px_rgba(21,61,90,0.16)] sm:px-10 sm:py-12">
-                    <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-28 h-80 w-80 rounded-full border-[50px] border-white/5 sm:right-10" />
-                    <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 right-1/3 h-64 w-64 rounded-full bg-[#3185a1]/20 blur-3xl" />
-                    <div className="relative max-w-2xl">
-                        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-blue-50"><Sparkles size={14} className="text-amber-300" /> Portal de operaciones</span>
-                        <h1 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">Te damos la bienvenida, <span className="text-[#f6d46c]">{auth?.user?.nombre || "usuario"}</span></h1>
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">Aquí encontrarás las herramientas para consultar y dar seguimiento a la producción.</p>
+                <div className="grid overflow-hidden rounded-3xl border border-[#dce8ef] bg-white shadow-[0_12px_36px_rgba(23,61,88,0.07)] lg:grid-cols-[1.25fr_0.75fr]">
+                    <section className="px-6 py-9 sm:px-10 sm:py-12">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#377c9a]">Mejora continua / Inicio</p>
+                        <h1 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-[#173d58] sm:text-4xl">Te damos la bienvenida,<br /><span className="text-[#267a94]">{auth?.user?.nombre || "usuario"}</span></h1>
+                        <p className="mt-4 max-w-lg text-sm leading-7 text-slate-500 sm:text-base">Tu espacio para consultar la operación y dar seguimiento a los procesos de producción.</p>
+                        <Link href={route("extrusion.index")} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#1c5d82] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#154663] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Consultar extrusores <ArrowRight size={16} /></Link>
+                    </section>
+                    <div className="relative flex min-h-48 flex-col justify-between overflow-hidden bg-[#183f5b] p-7 text-white sm:p-9">
+                        <div aria-hidden="true" className="absolute -right-20 -top-24 h-72 w-72 rounded-full border-[42px] border-white/5" />
+                        <div className="relative"><span className="inline-flex rounded-xl bg-white/10 p-3 text-sky-200"><BarChart3 size={24} /></span><p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-sky-200">Información para decidir</p><h2 className="mt-2 text-xl font-bold text-white">Reportes de producción</h2><p className="mt-2 max-w-xs text-sm leading-6 text-blue-100">Revisa la actividad y los paros registrados por extrusor.</p></div>
+                        <Link href={route("reportes.extrusion")} className="relative mt-6 inline-flex w-fit items-center gap-2 text-sm font-bold text-white hover:text-sky-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Abrir reportes <ArrowUpRight size={16} /></Link>
                     </div>
-                </section>
-
-                <div className="mb-5 mt-10 flex flex-wrap items-end justify-between gap-2">
-                    <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#397596]">Tu espacio de trabajo</p><h2 className="mt-2 text-2xl font-bold text-[#17364f]">Accesos principales</h2></div>
-                    <p className="text-sm text-slate-500">Selecciona una sección para continuar</p>
                 </div>
-                <div className="grid gap-4 md:grid-cols-3">
-                    {accesos.map(({ label, description, routeName, icon: Icon, tone, number }) => (
-                        <Link key={routeName} href={route(routeName)} className="group flex min-h-[210px] flex-col rounded-2xl border border-[#e0eaf0] bg-white p-6 shadow-[0_5px_20px_rgba(30,70,100,0.04)] transition duration-200 hover:-translate-y-1 hover:border-[#bad4e3] hover:shadow-[0_15px_30px_rgba(30,70,100,0.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                            <div className="flex items-start justify-between"><span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tone}`}><Icon size={22} /></span><span className="text-xs font-bold tracking-wider text-slate-300">{number}</span></div>
-                            <h3 className="mt-6 text-lg font-bold text-[#17364f]">{label}</h3>
-                            <p className="mt-2 flex-1 text-sm leading-6 text-slate-500">{description}</p>
-                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#246b99]">Abrir sección <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></span>
-                        </Link>
-                    ))}
+
+                <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#43809a]">Navegación</p><h2 className="mt-2 text-2xl font-bold text-[#17364f]">Explora el portal</h2></div><p className="text-sm text-slate-500">Selecciona una sección para continuar</p></div>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    {accesos.map(({ label, description, routeName, icon: Icon, tone, number }) => <Link key={routeName} href={route(routeName)} className="group flex min-h-[190px] flex-col rounded-2xl border border-[#dce8ef] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#aed0df] hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"><div className="flex items-center justify-between"><span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone}`}><Icon size={21} /></span><span className="text-xs font-bold text-slate-300">{number}</span></div><h3 className="mt-5 text-base font-bold text-[#17364f]">{label}</h3><p className="mt-2 flex-1 text-sm leading-6 text-slate-500">{description}</p><span className="mt-4 flex items-center gap-2 text-xs font-bold text-[#26739b]">Abrir sección <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span></Link>)}
                 </div>
             </div>
         </AuthenticatedLayout>
