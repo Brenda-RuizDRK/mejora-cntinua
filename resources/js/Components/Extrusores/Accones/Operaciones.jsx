@@ -17,10 +17,14 @@ import DialogKilos from "@/Components/Extrusores/Dialogs/DialogKilos";
 import DialogParo from "@/Components/Extrusores/Dialogs/DialogParo";
 import DialogConfirmarFinProceso from "@/Components/Extrusores/Dialogs/DialogConfirmarFinProceso";
 import { router } from "@inertiajs/react";
+import ExtrusoresData from "@/database/Extrusion/Extrusores";
 
 export default function Operaciones({ accionActualFormula }) {
     const { props } = usePage();
     const reporteId = props.reporte?.id;
+    const normalizarMaquina = (valor) => String(valor ?? "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^ext/, "");
+    const extrusorActual = ExtrusoresData.find((extrusor) => normalizarMaquina(extrusor.name) === normalizarMaquina(props.reporte?.maquina));
+    const rutaExtrusor = extrusorActual ? route("extrusion.maquina", extrusorActual.slug) : route("extrusion.index");
 
     // ⭐ Operaciones con tu mismo diseño
     const [operacionesIniciales] = useState([
@@ -282,7 +286,7 @@ export default function Operaciones({ accionActualFormula }) {
                 setAccionParaCerrar(null);
 
                 // ⭐ Redirigir
-                router.visit("/extrusion/54_2");
+                router.visit(rutaExtrusor);
                 return;
             }
 
@@ -351,7 +355,7 @@ export default function Operaciones({ accionActualFormula }) {
 
             toast.success("Proceso finalizado correctamente.");
             setOpenDialogFinProceso(false);
-            router.visit("/extrusion/54_2");
+            router.visit(rutaExtrusor);
         } catch (error) {
             console.error(error);
             toast.error("Error al finalizar el proceso.");
@@ -405,9 +409,9 @@ export default function Operaciones({ accionActualFormula }) {
             <div className="mt-6 flex justify-center">
                 <button
                     onClick={() => setOpenDialogFinProceso(true)}
-                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition"
+                    className="rounded-xl border border-red-200 bg-white px-5 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                 >
-                    Ha terminado el proceso
+                    Finalizar proceso
                 </button>
             </div>
         </div>

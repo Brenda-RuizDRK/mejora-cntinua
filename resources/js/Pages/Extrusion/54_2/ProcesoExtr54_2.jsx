@@ -56,12 +56,13 @@ export default function ProcesoExtr54_2({ reporte }) {
 
     return (
         <AuthenticatedLayout>
-            <div className="p-2">
-                <h2 className="font-bold text-lg">Acciones del proceso</h2>
+            <div className="mx-auto max-w-screen-2xl px-4 py-6 sm:px-6">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#47739a]">Extrusión / Seguimiento</p>
+                <h2 className="mt-1 text-2xl font-bold text-slate-900">Acciones del proceso</h2>
 
-                <div className="flex flex-wrap gap-1 items-center justify-between w-full">
-                    <span>
-                        {reporte.producto_nombre} ({reporte.producto_clave})
+                <div className="mt-5 flex w-full flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#dce7ef] bg-white p-5 text-sm text-slate-700 shadow-sm">
+                    <span className="font-bold text-[#173d58]">
+                        {reporte.producto_nombre} <span className="font-normal text-slate-500">({reporte.producto_clave})</span>
                     </span>
                     <p className="font-semibold">Orden: {reporte.orden}</p>
                     <p className="font-semibold">Lote: {reporte.lote}</p>
@@ -80,7 +81,7 @@ export default function ProcesoExtr54_2({ reporte }) {
 
                 {/* 🟣 Acción pasada */}
                 {accionPasada && (
-                    <div className="mt-2 bg-purple-100 text-purple-800 px-4 py-2 rounded-lg shadow">
+                    <div className="mt-4 rounded-2xl border border-violet-200 bg-violet-50 px-5 py-4 text-violet-900">
                         <p className="font-bold">
                             Acción anterior: {accionPasada.accion}
                         </p>
@@ -94,7 +95,7 @@ export default function ProcesoExtr54_2({ reporte }) {
 
                 {/* 🟢 Última acción */}
                 {ultimaAccion && (
-                    <div className="mt-4 bg-green-100 text-green-800 px-4 py-2 rounded-lg shadow flex justify-between items-center">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-900">
                         <div>
                             <p className="font-bold">
                                 Acción Actual: {ultimaAccion.accion}

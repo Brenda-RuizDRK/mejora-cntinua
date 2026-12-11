@@ -1,7 +1,7 @@
 .bordeText {
-    -webkit-text-stroke-width: 1.1px;
+    -webkit-text-stroke-width: 0.35px;
     -webkit-text-stroke-color: currentColor; /* Usa el mismo color del texto */
-    font-family: sans-serif;
+    font-family: "Segoe UI", Arial, sans-serif;
     font-weight: bold;
     font-size: 19px;
     color: rgb(255, 255, 255);
