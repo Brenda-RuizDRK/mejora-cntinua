@@ -20,6 +20,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/productos-etiqueta', [ReporteProcesoExtrusionController::class, 'productos']);
 // Rutas protegidas
 Route::middleware('auth')->group(function () {
+    Route::get('/reportes/extrusion', [\App\Http\Controllers\ReportesExtrusionController::class, 'index'])->name('reportes.extrusion');
     Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
     Route::get('/extruion', [ExtruisionController::class, 'index'])->name('extrusion.index');
     Route::get('/extruion', [ExtruisionController::class, 'index'])->name('extrusion.index');
