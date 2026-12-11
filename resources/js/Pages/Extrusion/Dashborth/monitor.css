@@ -1,0 +1,197 @@
+@keyframes login-float {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1.03);
+    }
+    50% {
+        transform: translate3d(-1.5%, -1%, 0) scale(1.07);
+    }
+}
+
+@keyframes login-shimmer {
+    0% {
+        transform: translateX(-120%) rotate(12deg);
+    }
+    100% {
+        transform: translateX(160%) rotate(12deg);
+    }
+}
+
+@keyframes login-rise {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes login-pulse-soft {
+    0%,
+    100% {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.9;
+        transform: scale(1.08);
+    }
+}
+
+.login-hero-image {
+    animation: login-float 18s ease-in-out infinite;
+}
+
+.login-panel {
+    animation: login-rise 650ms ease-out both;
+}
+
+.login-copy {
+    animation: login-rise 760ms ease-out both;
+}
+
+.login-glow {
+    animation: login-pulse-soft 4.5s ease-in-out infinite;
+}
+
+.login-shimmer {
+    animation: login-shimmer 3.8s ease-in-out infinite;
+}
+
+@keyframes dashboard-glow {
+    0%,
+    100% {
+        opacity: 0.55;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        opacity: 0.9;
+        transform: translate3d(8px, -6px, 0) scale(1.05);
+    }
+}
+
+@keyframes dashboard-shine {
+    0% {
+        transform: translateX(-130%) skewX(-18deg);
+    }
+    100% {
+        transform: translateX(160%) skewX(-18deg);
+    }
+}
+
+@keyframes dashboard-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes dashboard-meter {
+    0%,
+    100% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(1.18);
+    }
+}
+
+@keyframes extrusion-slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes extrusion-active-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.16);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.04);
+    }
+}
+
+@keyframes extrusion-dot-pulse {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.45);
+        opacity: 0.68;
+    }
+}
+
+@keyframes cronograma-segment-in {
+    from {
+        opacity: 0;
+        transform: scaleX(0.72) translateY(4px);
+        transform-origin: left center;
+    }
+    to {
+        opacity: 1;
+        transform: scaleX(1) translateY(0);
+        transform-origin: left center;
+    }
+}
+
+@keyframes cronograma-live {
+    0%,
+    100% {
+        filter: brightness(1);
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+    50% {
+        filter: brightness(1.02);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
+    }
+}
+
+.dashboard-glow {
+    animation: dashboard-glow 7s ease-in-out infinite;
+}
+
+.dashboard-shine {
+    animation: dashboard-shine 4.5s ease-in-out infinite;
+}
+
+.dashboard-rise {
+    animation: dashboard-rise 520ms ease-out both;
+}
+
+.dashboard-meter {
+    animation: dashboard-meter 2.8s ease-in-out infinite;
+}
+
+.extrusion-slide-in {
+    animation: extrusion-slide-in 420ms ease-out both;
+}
+
+.extrusion-active-pulse {
+    animation: extrusion-active-pulse 2.8s ease-in-out infinite;
+}
+
+.extrusion-dot-pulse {
+    animation: extrusion-dot-pulse 1.8s ease-in-out infinite;
+}
+
+.cronograma-segment-in {
+    animation: cronograma-segment-in 380ms ease-out both;
+}
+
+.cronograma-live {
+    animation: cronograma-live 2.4s ease-in-out infinite;
+}
