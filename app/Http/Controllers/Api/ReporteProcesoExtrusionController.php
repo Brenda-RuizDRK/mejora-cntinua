@@ -12,11 +12,17 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ReporteProcesoExtrusionController extends Controller
 {
-    public function productos()
+    public function productos(Request $request)
     {
         try {
+            $maquina = $request->query('maquina');
+            if ($maquina && !in_array($maquina, config('extrusores', []), true)) {
+                return response()->json(['message' => 'Extrusor no válido.'], 422);
+            }
+            $normalizarMaquina = fn ($valor) => preg_replace('/[^A-Z0-9]/', '', strtoupper((string) $valor));
             $productos = EtiquetaProduccion::with('producto2:id,nombre,clave')
                 ->get()
+                ->filter(fn ($item) => !$maquina || $normalizarMaquina($item->extrusor) === $normalizarMaquina($maquina))
                 ->map(function ($item) {
                     return [
                         'id' => $item->id,
@@ -234,7 +240,7 @@ private function consultarProductosMaquina(string $maquina)
 {
     try {
         $reportes = ReporteProcesoExtrude::with([
-            'etiquetaProduccion.producto2:id,nombre,clave',
+            'etiquetaProduccion.producto2:id,nombre,clave,l,a,b',
             'acciones' => function ($query) {
                 // 🔹 Filtra acciones con status 'Activo' o 'Paro'
                 $query->whereIn('status', ['Activo', 'Paro'])
@@ -250,6 +256,11 @@ private function consultarProductosMaquina(string $maquina)
                 'id' => $reporte->id,
                 'nombre' => $reporte->etiquetaProduccion->producto2->nombre ?? 'Sin nombre',
                 'clave' => $reporte->etiquetaProduccion->producto2->clave ?? 'Sin clave',
+                'lab' => [
+                    'l' => $reporte->etiquetaProduccion->producto2->l ?? null,
+                    'a' => $reporte->etiquetaProduccion->producto2->a ?? null,
+                    'b' => $reporte->etiquetaProduccion->producto2->b ?? null,
+                ],
                 'formula' => $accionActiva->no_formula ?? 'Sin fórmula',
                 'accion' => $accionActiva->accion ?? 'Sin acción',
                 'fecha' => $reporte->fecha,
