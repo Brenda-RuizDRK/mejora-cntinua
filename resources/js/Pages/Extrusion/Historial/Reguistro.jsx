@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { usePage } from "@inertiajs/react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Button } from "@mui/material";
+import { Head } from "@inertiajs/react";
+import { Search, ArrowDownUp, Filter } from "lucide-react";
 import { RiFileExcel2Fill } from "react-icons/ri";
 
 export default function Reguistro() {
@@ -10,6 +11,10 @@ export default function Reguistro() {
     const [sortOrder, setSortOrder] = useState("desc");
     const [filtroMaquina, setFiltroMaquina] = useState("");
     const [filtroStatus, setFiltroStatus] = useState("");
+    const [pagina, setPagina] = useState(1);
+    const [porPagina, setPorPagina] = useState(25);
+
+    useEffect(() => { setPagina(1); }, [search, filtroMaquina, filtroStatus, sortOrder, porPagina]);
 
     // 🔍 Obtener lista única de máquinas y estatus
     const maquinas = [
@@ -65,210 +70,57 @@ export default function Reguistro() {
         });
     }, [acciones, search, sortOrder, filtroMaquina, filtroStatus]);
 
+    const totalPaginas = Math.max(1, Math.ceil(filteredAcciones.length / porPagina));
+    const paginaActual = Math.min(pagina, totalPaginas);
+    const inicio = (paginaActual - 1) * porPagina;
+    const visibles = filteredAcciones.slice(inicio, inicio + porPagina);
+
     const handleExport = () => {
         window.location.href = "/extrusion/acciones/export";
     };
 
+    const control = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-[#397c78] focus:ring-2 focus:ring-blue-100";
+    const nombresOperadores = [...new Set(acciones.map((accion) => String(accion.operador ?? "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+    const coloresOperadores = new Map(nombresOperadores.map((nombre, index) => [nombre, `hsl(${Math.round(index * 360 / Math.max(nombresOperadores.length, 1))} 65% 33%)`]));
+    const columns = ["ID", "Orden", "Lote", "Clave", "Producto", "Maquina", "Accion", "Operador", "Paro", "Comentario", "No. formula", "Kilos", "Fecha inicio", "Hora inicio", "Fecha final", "Hora final", "Kilos", "Estatus"];
+
     return (
         <AuthenticatedLayout>
-            <div className="p-6">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-3">
-                    <h1 className="text-2xl font-bold text-gray-800">
-                        📋 Historial de Extrusión
-                    </h1>
-                    <div
-                        style={{
-                            display: "flex",
-                            justifyContent: "flex-end",
-                            marginBottom: 10,
-                        }}
-                    ></div>
-
-                    {/* 🔍 Buscador y filtros */}
-                    <div className="flex flex-wrap items-center gap-2">
-                        <input
-                            type="text"
-                            placeholder="Buscar producto, orden, operador..."
-                            className="border rounded-lg px-3 py-2 text-sm w-64 focus:ring focus:ring-blue-300"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
-
-                        <select
-                            value={filtroMaquina}
-                            onChange={(e) => setFiltroMaquina(e.target.value)}
-                            className="border rounded-lg px-3 py-2 text-sm"
-                        >
-                            <option value="">Todas las máquinas</option>
-                            {maquinas.map((m) => (
-                                <option key={m} value={m}>
-                                    {m}
-                                </option>
-                            ))}
-                        </select>
-
-                        <select
-                            value={filtroStatus}
-                            onChange={(e) => setFiltroStatus(e.target.value)}
-                            className="border rounded-lg px-3 py-2 text-sm"
-                        >
-                            <option value="">Todos los estatus</option>
-                            {statusList.map((s) => (
-                                <option key={s} value={s}>
-                                    {s}
-                                </option>
-                            ))}
-                        </select>
-                        <button
-                            onClick={handleExport}
-                            className="flex px-4 py-2 rounded-lg text-sm gap-1 bg-green-700"
-                        >
-                            <RiFileExcel2Fill className="text-[20px]" />
-                            Descargar Excel
-                        </button>
-
-                        {/* 🔽 Botón de orden */}
-                        <button
-                            onClick={() =>
-                                setSortOrder((prev) =>
-                                    prev === "asc" ? "desc" : "asc"
-                                )
-                            }
-                            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
-                        >
-                            {sortOrder === "asc"
-                                ? "⬆️ Más antiguo"
-                                : "⬇️ Más reciente"}
-                        </button>
+            <Head title="Historial de extrusion" />
+            <div className="mx-auto max-w-screen-2xl px-4 py-7 sm:px-6">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div><p className="text-xs font-bold uppercase tracking-widest text-[#47739a]">Extrusion / Consultas</p>
+                        <h1 className="mt-1 text-3xl font-semibold tracking-normal text-slate-900">Historial de extrusion</h1>
+                        <p className="mt-2 text-sm text-slate-500">Consulta los movimientos registrados en produccion.</p>
                     </div>
+                    <button type="button" onClick={handleExport} className="inline-flex items-center gap-2 rounded-xl bg-[#28705f] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#205d4e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#28705f]"><RiFileExcel2Fill size={19} /> Descargar Excel completo</button>
                 </div>
-
-                <div className="overflow-x-auto border rounded-lg shadow-md">
-                    <table className="min-w-full text-sm border-collapse">
-                        <thead className="bg-[#efb003] text-gray-700 border-b">
-                            <tr>
-                                <th className="border px-3 py-2">ID</th>
-                                <th className="border px-3 py-2">Orden</th>
-                                <th className="border px-3 py-2">Lote</th>
-                                <th className="border px-3 py-2">Clave</th>
-                                <th className="border px-3 py-2 w-[200px]">
-                                    Nombre
-                                </th>
-                                <th className="border px-3 py-2">Máquina</th>
-                                <th className="border px-3 py-2">Acción</th>
-                                <th className="border px-3 py-2">Operador</th>
-                                <th className="border px-3 py-2">Paro</th>
-                                <th className="border px-3 py-2">Comentario</th>
-                                <th className="border px-3 py-2">
-                                    No. Fórmula
-                                </th>
-                                <th className="border px-3 py-2">Kilos</th>
-                                <th className="border px-3 py-2">
-                                    Fecha Inicio
-                                </th>
-                                <th className="border px-3 py-2">
-                                    Hora Inicio
-                                </th>
-                                <th className="border px-3 py-2">
-                                    Fecha Final
-                                </th>
-                                <th className="border px-3 py-2">Hora Final</th>
-                                <th className="border px-3 py-2">Kilos</th>
-                                <th className="border px-3 py-2">Estatus</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {filteredAcciones.length > 0 ? (
-                                filteredAcciones.map((accion) => (
-                                    <tr
-                                        key={accion.id}
-                                        className="hover:bg-gray-50 border-b text-center"
-                                    >
-                                        <td className="border px-3 py-2">
-                                            {accion.id}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.reporte_proceso_extrude
-                                                ?.orden || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.reporte_proceso_extrude
-                                                ?.lote || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.reporte_proceso_extrude
-                                                ?.etiqueta_produccion?.producto2
-                                                ?.clave || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.reporte_proceso_extrude
-                                                ?.etiqueta_produccion?.producto2
-                                                ?.nombre || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.reporte_proceso_extrude
-                                                ?.maquina || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.accion}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.operador}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.paro || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.comentario || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.no_formula || "-"}
-                                        </td>{" "}
-                                        <td className="border px-3 py-2">
-                                            {accion.kilos || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.fecha_inicio}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.hora_inicio}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.fecha_final || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.hora_final || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            {accion.kilos || "-"}
-                                        </td>
-                                        <td className="border px-3 py-2">
-                                            <span
-                                                className={`px-2 py-1 text-xs rounded-full ${
-                                                    accion.status === "Activo"
-                                                        ? "bg-green-200 text-green-800"
-                                                        : "bg-red-200 text-red-800"
-                                                }`}
-                                            >
-                                                {accion.status || "-"}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td
-                                        colSpan="15"
-                                        className="text-center py-4 text-gray-500"
-                                    >
-                                        No hay registros coincidentes
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                <section className="mt-6 rounded-2xl border border-[#d3e1df] bg-gradient-to-r from-[#edf5f3] to-white p-5 shadow-sm" aria-label="Filtros del historial">
+                    <div className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-800"><Filter size={17} className="text-[#397c78]" /> Filtros de busqueda</div>
+                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(250px,2fr)_1fr_1fr_auto] xl:items-end">
+                        <label className="block text-sm font-medium text-slate-700">Buscar<div className="relative mt-1.5"><Search size={17} className="pointer-events-none absolute left-3 top-3 text-slate-400" /><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Producto, orden, operador..." className={control + " pl-10"} /></div></label>
+                        <label className="block text-sm font-medium text-slate-700">Maquina<select value={filtroMaquina} onChange={(e) => setFiltroMaquina(e.target.value)} className={control + " mt-1.5"}><option value="">Todas las maquinas</option>{maquinas.map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
+                        <label className="block text-sm font-medium text-slate-700">Estatus<select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} className={control + " mt-1.5"}><option value="">Todos los estatus</option>{statusList.map((status) => <option key={status} value={status}>{status}</option>)}</select></label>
+                        <button type="button" onClick={() => setSortOrder((prev) => prev === "asc" ? "desc" : "asc")} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><ArrowDownUp size={16} />{sortOrder === "asc" ? "Mas antiguo" : "Mas reciente"}</button>
+                    </div>
+                </section>
+                <section className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4"><h2 className="text-base font-bold text-slate-900">Registros</h2><p className="text-sm text-slate-500">{filteredAcciones.length} de {acciones.length} registros</p></div>
+                    <div className="overflow-x-auto"><table className="min-w-full border-collapse text-left text-sm"><thead className="bg-[#183b53] text-white"><tr>{columns.map((column, index) => <th key={index} scope="col" className={"whitespace-nowrap border-b-2 border-r border-white/10 border-b-[#102f43] px-4 py-4 text-xs font-bold tracking-wide " + (column === "Operador" ? "bg-[#167a78] border-b-[#0e5f5d]" : "")}>{column}</th>)}</tr></thead>
+                    <tbody className="divide-y divide-slate-100">{filteredAcciones.length ? visibles.map((accion) => {
+                        const reporte = accion.reporte_proceso_extrude;
+                        const values = [accion.id, reporte?.orden, reporte?.lote, reporte?.etiqueta_produccion?.producto2?.clave, reporte?.etiqueta_produccion?.producto2?.nombre, reporte?.maquina, accion.accion, accion.operador, accion.paro, accion.comentario, accion.no_formula, accion.kilos, accion.fecha_inicio, accion.hora_inicio, accion.fecha_final, accion.hora_final, accion.kilos];
+                        return <tr key={accion.id} className="text-slate-700 even:bg-[#f7faf9] transition hover:bg-[#edf5f3]">{values.map((value, index) => <td key={index} className="whitespace-nowrap px-4 py-3">{index === 7 && value ? <span className="inline-flex items-center gap-2 font-semibold"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: coloresOperadores.get(String(value).trim()) }} /><span style={{ color: coloresOperadores.get(String(value).trim()) }}>{value}</span></span> : value ?? "?"}</td>)}<td className="whitespace-nowrap px-4 py-3"><span className={"inline-flex rounded-full px-2.5 py-1 text-xs font-semibold " + (accion.status === "Activo" ? "bg-emerald-100 text-emerald-800" : "bg-[#e9eeef] text-[#496568]")}>{accion.status || "?"}</span></td></tr>;
+                    }) : <tr><td colSpan={columns.length} className="px-5 py-12 text-center text-sm text-slate-500">No hay registros que coincidan con los filtros.</td></tr>}</tbody></table></div>
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#dbe8e5] bg-[#f2f7f5] px-5 py-4" aria-label="Paginación">
+                        <p className="text-sm text-slate-600" aria-live="polite">{filteredAcciones.length ? "Mostrando " + (inicio + 1) + "–" + Math.min(inicio + porPagina, filteredAcciones.length) + " de " + filteredAcciones.length + " registros" : "Sin registros para mostrar"}</p>
+                        <div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-sm text-slate-700">Por página <select value={porPagina} onChange={(e) => setPorPagina(Number(e.target.value))} className="rounded-lg border border-slate-300 bg-white py-1.5 pl-2 pr-8 text-sm">{[10,25,50,100].map((cantidad) => <option key={cantidad} value={cantidad}>{cantidad}</option>)}</select></label>
+                            <button type="button" onClick={() => setPagina((p) => Math.max(1, p - 1))} disabled={paginaActual === 1} className="rounded-lg border border-[#c4d9d5] bg-white px-3 py-2 text-sm font-semibold text-[#315e5b] hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40">Anterior</button>
+                            <span className="text-sm font-semibold text-[#294d4c]">Página {paginaActual} de {totalPaginas}</span>
+                            <button type="button" onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))} disabled={paginaActual === totalPaginas} className="rounded-lg bg-[#397c78] px-3 py-2 text-sm font-semibold text-white hover:bg-[#2c6864] disabled:cursor-not-allowed disabled:opacity-40">Siguiente</button>
+                        </div>
+                    </div>
+                </section>
             </div>
         </AuthenticatedLayout>
     );
