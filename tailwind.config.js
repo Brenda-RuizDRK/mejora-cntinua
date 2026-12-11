@@ -6,7 +6,9 @@ export default {
         "./resources/**/*.jsx",
     ],
     theme: {
-        extend: {},
+        extend: {
+            fontFamily: { sans: ["Segoe UI", "Arial", "sans-serif"] },
+        },
     },
     plugins: [],
 };

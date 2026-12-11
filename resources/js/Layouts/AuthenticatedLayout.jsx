@@ -1,148 +1,51 @@
-import { usePage } from "@inertiajs/react";
-import { useState, useEffect } from "react";
-import ApplicationLogo from "@/Components/ApplicationLogo";
-import Dropdown from "@/Components/Dropdown";
-import NavLink from "@/Components/NavLink";
-import ResponsiveNavLink from "@/Components/ResponsiveNavLink";
-import { Link } from "@inertiajs/react";
-import { FaRegUserCircle } from "react-icons/fa";
+import { Link, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { LayoutDashboard, Factory, History, Users, Menu, X, LogOut } from 'lucide-react';
+
+const links = [
+    { name: 'dashboard', label: 'Inicio', icon: LayoutDashboard },
+    { name: 'dashboard.extrusion', label: 'Dashboard Extrusión', icon: LayoutDashboard },
+    { name: 'extrusion.index', label: 'Extrusores', icon: Factory },
+    { name: 'reporte.extrude.historial', label: 'Historial', icon: History },
+    { name: 'usuarios.index', label: 'Usuarios', icon: Users },
+];
 
 export default function AuthenticatedLayout({ children }) {
     const { auth } = usePage().props;
+    const [open, setOpen] = useState(false);
+    const user = auth?.user;
+    const name = [user?.nombre, user?.apellido].filter(Boolean).join(' ') || 'Usuario';
+    const initials = name.split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
 
-    useEffect(() => {
-        console.log("👤 Usuario logueado:", auth?.user);
-    }, []); // ✅ solo una vez
+    const navigation = links.map(({ name: routeName, label, icon: Icon }) => (
+        <Link key={routeName} href={route(routeName)} onClick={() => setOpen(false)}
+            aria-current={route().current(routeName) ? 'page' : undefined}
+            className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors xl:px-4 ${route().current(routeName) ? 'bg-white text-[#174e79] shadow-sm' : 'text-[#d6e7f3] hover:bg-white/10 hover:text-white'}`}>
+            <Icon size={17} />{label}
+        </Link>
+    ));
 
     return (
-        <>
-            <div className="min-h-screen bg-gray-100">
-                <nav className="bg-[#f8c009] border-b border-gray-100 h-[50px]">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <div className="flex justify-between lg:h-12 items-center">
-                            <div className="bg-slate-400/40 border rounded-lg p-[2px]">
-                                <Link href="/">
-                                    <ApplicationLogo className="block  w-auto fill-current text-gray-800" />
-                                </Link>
-                            </div>
-
-                            <div className="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex ">
-                                <NavLink
-                                    href={route("dashboard.extrusion")}
-                                    active={route().current(
-                                        "dashboard.extrusion",
-                                    )}
-                                    className="text-black"
-                                >
-                                    Dashboard Extrude
-                                </NavLink>
-                                <NavLink
-                                    href={route("extrusion.index")}
-                                    active={route().current("extrusion.index")}
-                                    className="text-black"
-                                >
-                                    Tiempos Extruson
-                                </NavLink>
-                                <NavLink
-                                    href={route("reporte.extrude.historial")}
-                                    active={route().current(
-                                        "reporte.extrude.historial",
-                                    )}
-                                    className="text-black"
-                                >
-                                    Historial
-                                </NavLink>
-
-                                <Dropdown>
-                                    <Dropdown.Trigger>
-                                        <span className="inline-flex rounded-md">
-                                            <button
-                                                type="button"
-                                                className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150 "
-                                            >
-                                                Usuarios
-                                                <svg
-                                                    className="ml-2 -mr-0.5 h-4 w-4"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 20 20"
-                                                    fill="currentColor"
-                                                >
-                                                    <path
-                                                        fillRule="evenodd"
-                                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                        clipRule="evenodd"
-                                                    />
-                                                </svg>
-                                            </button>
-                                        </span>
-                                    </Dropdown.Trigger>
-
-                                    <Dropdown.Content align="left" width="48">
-                                        <Dropdown.Link
-                                        /*   href={route(
-                                                            "admin.usuario"
-                                                        )} */
-                                        >
-                                            Usuarios
-                                        </Dropdown.Link>
-                                        <Dropdown.Link
-                                        /*   href={route(
-                                                            "usuarios.crear"
-                                                        )} */
-                                        >
-                                            Crear Usuarios
-                                        </Dropdown.Link>
-                                    </Dropdown.Content>
-                                </Dropdown>
-                            </div>
-                            <div className="hidden sm:flex sm:items-center sm:ml-6  h-4 lg:h-16">
-                                <div className="ml-3 relative">
-                                    <Dropdown>
-                                        <Dropdown.Trigger>
-                                            <span className="inline-flex rounded-md">
-                                                <button
-                                                    type="button"
-                                                    className="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-600 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150 gap-1"
-                                                >
-                                                    <FaRegUserCircle />
-                                                    {auth.user.nombre}
-                                                    {auth.user.apellido}
-                                                    <svg
-                                                        className="ml-2 -mr-0.5 h-4 w-4"
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        viewBox="0 0 20 20"
-                                                        fill="currentColor"
-                                                    >
-                                                        <path
-                                                            fillRule="evenodd"
-                                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                            clipRule="evenodd"
-                                                        />
-                                                    </svg>
-                                                </button>
-                                            </span>
-                                        </Dropdown.Trigger>
-
-                                        <Dropdown.Content>
-                                            <Dropdown.Link>
-                                                Perfil
-                                            </Dropdown.Link>
-                                            <Dropdown.Link
-                                                href={route("logout")}
-                                                method="post"
-                                                as="button"
-                                            >
-                                                Cerrar sesión
-                                            </Dropdown.Link>
-                                        </Dropdown.Content>
-                                    </Dropdown>
-                                </div>
-                            </div>
-                        </div>
+        <div className="min-h-screen bg-[#f2f6fa] font-sans text-slate-900">
+            <nav className="sticky top-0 z-40 border-b border-[#204d6b] bg-[#173d58] shadow-[0_6px_22px_rgba(20,54,79,0.18)]">
+                <div className="mx-auto flex max-w-screen-2xl min-h-[76px] items-center gap-4 px-4 py-2 sm:px-6 xl:gap-7">
+                    <Link href={route('dashboard')} className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">
+                        <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-lg bg-white px-1.5 py-1"><img src="/img/vitracoatLogo.png" alt="Vitracoat" className="h-full w-full object-contain" /></span>
+                        <span><span className="block text-[15px] font-bold leading-tight text-white">Mejora Continua</span><span className="mt-1 block text-[11px] font-medium leading-tight text-blue-100/75">Portal de operaciones</span></span>
+                    </Link>
+                    <div className="hidden flex-1 items-center justify-center gap-1 lg:flex">{navigation}</div>
+                    <div className="ml-auto hidden items-center gap-3 border-l border-white/20 pl-4 sm:flex">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-sm font-bold text-white ring-1 ring-white/20">{initials}</span>
+                        <span className="hidden max-w-36 truncate text-sm font-semibold text-white xl:block">{name}</span>
+                        <Link href={route('logout')} method="post" as="button" className="rounded-lg p-2.5 text-blue-100 transition hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={19} /></Link>
                     </div>
-                </nav>{" "}
-                <main>{children}</main>
-            </div>
-        </>
+                    <button type="button" onClick={() => setOpen(!open)} className="ml-auto rounded-xl p-2 text-white hover:bg-white/10 lg:hidden" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open}>
+                        {open ? <X size={24} /> : <Menu size={24} />}
+                    </button>
+                </div>
+                {open && <div className="space-y-1 border-t border-white/15 bg-[#173d58] px-4 py-3 lg:hidden">{navigation}<Link href={route('logout')} method="post" as="button" className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-blue-100"><LogOut size={17} />Cerrar sesión</Link></div>}
+            </nav>
+            <main>{children}</main>
+        </div>
     );
 }
