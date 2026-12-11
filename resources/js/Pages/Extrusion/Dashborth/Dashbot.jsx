@@ -784,31 +784,29 @@ export default function Dashboard() {
         <AuthenticatedLayout activeSection="Dashboard Extrude">
             <Head title="Dashboard" />
 
-            <div className="space-y-2">
-                <section className="dashboard-rise relative overflow-hidden rounded-xl border border-[#cbd9e8] bg-gradient-to-br from-white via-slate-50 to-[#e4effb] p-2.5 text-slate-900 shadow-[0_18px_42px_rgba(15,23,42,0.08)]">
+            <div className="mx-auto max-w-[1800px] space-y-4 px-3 py-4 sm:px-5 lg:px-6">
+                <section className="dashboard-rise relative overflow-hidden rounded-2xl border border-[#dce8f0] bg-gradient-to-br from-white via-white to-[#edf6fb] p-5 text-slate-900 shadow-[0_18px_42px_rgba(15,23,42,0.08)]">
                     <span className="dashboard-glow pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#bfd7ee]/25 blur-3xl" />
                     <span className="dashboard-glow pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-blue-200/35 blur-3xl [animation-delay:1.2s]" />
-                    <span className="dashboard-shine pointer-events-none absolute inset-y-0 left-0 w-32 bg-white/80" />
 
-                    <div className="relative grid gap-2 xl:grid-cols-[1fr_560px] xl:items-center">
+                    <div className="relative grid gap-4 xl:grid-cols-[1fr_600px] xl:items-center">
                         <div>
                             <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-900 shadow-inner">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.18)]" />
                                 Produccion en vivo
                             </span>
                             <h1 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
-                                Dashboard de Monitoreo
+                                Dashboard de monitoreo
                             </h1>
-                            <p className="mt-0.5 max-w-2xl text-[11px] font-semibold leading-snug text-slate-600">
-                                Control operativo de extrusion, limpieza,
-                                mantenimiento y paros con una vista mas dinamica.
+                            <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+                                Seguimiento de extrusi?n, limpieza, mantenimiento y paros.
                             </p>
                         </div>
 
-                        <div className="grid gap-1.5 sm:grid-cols-5">
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
                             <MetricTile
                                 icon={Factory}
-                                label="Produccion"
+                                label="Producci?n"
                                 value={produccionTotal.toFixed(1)}
                                 suffix="kg"
                                 hint="Ordenes activas"
@@ -822,7 +820,7 @@ export default function Dashboard() {
                             />
                             <MetricTile
                                 icon={Gauge}
-                                label="Utilizacion"
+                                label="Utilizaci?n"
                                 value={operandoPct}
                                 suffix="%"
                                 hint="Capacidad en uso"
@@ -846,7 +844,7 @@ export default function Dashboard() {
                     </div>
                 </section>
 
-                <section className="dashboard-rise rounded-xl border border-[#dbe4ee] bg-white/95 p-1.5 shadow-[0_10px_24px_rgba(24,54,89,0.08)] [animation-delay:80ms]">
+                <section className="dashboard-rise rounded-2xl border border-[#dbe4ee] bg-white p-3 shadow-[0_10px_24px_rgba(24,54,89,0.08)] [animation-delay:80ms]">
                     <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                         <div className="flex flex-wrap gap-1.5">
                             {[
@@ -861,7 +859,7 @@ export default function Dashboard() {
                                     key={key}
                                     type="button"
                                     onClick={() => setFiltro(key)}
-                                    className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11px] font-bold transition-all duration-300 hover:-translate-y-0.5 ${
+                                    className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-all duration-300 hover:-translate-y-0.5 ${
                                         filtro === key
                                             ? key === "paro"
                                                 ? "bg-red-600 text-white shadow-[0_12px_24px_rgba(239,68,68,0.24)]"
@@ -887,19 +885,19 @@ export default function Dashboard() {
                             ))}
                         </div>
 
-                        <label className="flex h-7 min-w-0 items-center gap-2 rounded-lg border border-[#cbd9e8] bg-[#f8fafc] px-2.5 shadow-inner lg:w-[320px]">
+                        <label className="flex h-9 min-w-0 items-center gap-2 rounded-xl border border-[#cbd9e8] bg-[#f8fafc] px-2.5 shadow-inner lg:w-[320px]">
                             <Search size={14} className="shrink-0 text-[#356a9f]" />
                             <input
                                 value={search}
                                 onChange={(event) => setSearch(event.target.value)}
-                                placeholder="Buscar extrusor, color o formula..."
+                                placeholder="Buscar extrusor, color o fórmula..."
                                 className="min-w-0 flex-1 bg-transparent text-[11px] font-bold text-slate-700 outline-none placeholder:text-slate-400"
                             />
                         </label>
                     </div>
                 </section>
 
-                <section className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-4">
+                <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     {equiposFiltrados.map((item, index) => (
                         <MonitorCard
                             key={item.id}
@@ -984,7 +982,7 @@ function MonitorCard({ item, index, acciones, onOpen }) {
             onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") onOpen(item);
             }}
-            className={`dashboard-rise group relative flex min-h-[178px] cursor-pointer flex-col overflow-hidden rounded-xl border shadow-[0_10px_20px_rgba(24,54,89,0.08)] transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus:ring-2 ${
+            className={`dashboard-rise group relative flex min-h-[190px] cursor-pointer flex-col overflow-hidden rounded-2xl border shadow-[0_10px_20px_rgba(24,54,89,0.08)] transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus:ring-2 ${
                 enParo
                     ? "border-red-300 bg-red-50/70 shadow-[0_18px_38px_rgba(239,68,68,0.14)] hover:border-red-500 hover:shadow-[0_24px_50px_rgba(239,68,68,0.24)] focus:ring-red-400/45"
                     : "border-[#dbe4ee] bg-white hover:border-[#b6cce3] hover:shadow-[0_24px_44px_rgba(24,54,89,0.16)] focus:ring-[#3b75ad]/40"
@@ -1007,14 +1005,14 @@ function MonitorCard({ item, index, acciones, onOpen }) {
             <div
                 className={`relative border-b ${
                     enParo
-                        ? "border-red-200 bg-gradient-to-r from-red-50 to-white px-2 py-1.5"
-                        : "border-[#eaf1f8] bg-gradient-to-r from-[#f8fafc] to-white px-2 py-1.5"
+                        ? "border-red-200 bg-gradient-to-r from-red-50 to-white px-3 py-2.5"
+                        : "border-[#eaf1f8] bg-gradient-to-r from-[#f8fafc] to-white px-3 py-2.5"
                 }`}
             >
                 <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                         <h2
-                            className={`flex items-center gap-1.5 text-[13px] font-bold leading-tight ${
+                            className={`flex items-center gap-1.5 text-sm font-bold leading-tight ${
                                 enParo ? "text-red-800" : "text-[#183659]"
                             }`}
                         >
@@ -1041,7 +1039,7 @@ function MonitorCard({ item, index, acciones, onOpen }) {
                 </div>
             </div>
 
-            <div className="relative grid flex-1 gap-1.5 p-2">
+            <div className="relative grid flex-1 gap-2 p-3">
                 <div className="relative">
                     <span className="absolute right-1 top-1 z-20 rounded-full bg-white/85 px-1.5 py-0.5 text-[10px] font-bold text-[#234d78] shadow-sm ring-1 ring-[#dbe4ee]">
                         {item.tiempo}
@@ -1100,7 +1098,7 @@ function MonitorCard({ item, index, acciones, onOpen }) {
                             </>
                         ) : (
                             <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-[#dbe4ee] bg-white/60 text-[11px] font-bold text-[#356a9f]">
-                                {accionesCargadas ? "Sin datos reales" : "Cargando datos reales"}
+                                {item.estado === "disponible" ? "Sin procesos activos" : accionesCargadas ? "Sin acciones registradas" : "Cargando acciones?"}
                             </div>
                         )}
                     </div>
@@ -1279,14 +1277,15 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
     }, [item.nombre]);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/58 p-3 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4">
             <section
-                className={`max-h-[94dvh] w-full max-w-[1400px] overflow-hidden rounded-2xl border bg-[#f8fafc] shadow-[0_28px_80px_rgba(15,23,42,0.35)] ${
+                role="dialog" aria-modal="true" aria-label={`Detalle de ${item.nombre}`}
+                className={`flex max-h-[94dvh] min-w-0 w-full max-w-[1440px] flex-col overflow-hidden rounded-[22px] border bg-[#f1f6fa] shadow-[0_30px_90px_rgba(15,23,42,0.32)] ${
                     estaEnParo ? "border-red-300" : "border-[#dbe4ee]"
                 }`}
             >
                 {estaEnParo && (
-                    <div className="flex items-center justify-between gap-3 bg-red-600 px-4 py-1.5 text-white">
+                    <div className="flex shrink-0 items-center justify-between gap-3 bg-[#c82d35] px-5 py-2.5 text-white">
                         <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em]">
                             <BellRing size={14} />
                             Equipo en paro
@@ -1300,10 +1299,10 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                 )}
 
                 <header
-                    className={`flex items-start justify-between gap-4 border-b px-5 py-3 ${
+                    className={`flex shrink-0 items-start justify-between gap-4 border-b px-5 py-4 ${
                         estaEnParo
-                            ? "border-red-200 bg-gradient-to-r from-red-50 via-white to-red-50"
-                            : "border-[#dbe4ee] bg-gradient-to-r from-white via-slate-50 to-[#e4effb] text-slate-900"
+                            ? "border-red-100 bg-white"
+                            : "border-[#dbe4ee] bg-white text-slate-900"
                     }`}
                 >
                     <div className="min-w-0">
@@ -1332,7 +1331,7 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                        className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white transition ${
                             estaEnParo
                                 ? "text-slate-500 hover:bg-[#f1f5f9] hover:text-[#183659]"
                                 : "bg-white/80 text-slate-900 hover:bg-blue-100"
@@ -1343,16 +1342,16 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                     </button>
                 </header>
 
-                <div className="max-h-[calc(94dvh-100px)] overflow-y-auto p-3 sm:p-4">
+                <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5">
                     {formulasTabs.length > 1 && (
-                        <div className="mb-3 rounded-xl border border-[#dbe4ee] bg-white px-3 py-2.5 shadow-[0_8px_18px_rgba(24,54,89,0.05)]">
+                        <div className="mb-4 rounded-2xl border border-[#dce8f0] bg-white p-4 shadow-[0_6px_20px_rgba(24,54,89,0.04)]">
                             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#2c5d8d]">
-                                        Vista por formula
+                                        Vista por fórmula
                                     </p>
                                     <p className="text-[11px] font-bold text-slate-500">
-                                        Todo muestra el resumen general. Cada pestana filtra una formula.
+                                        Todo muestra el resumen general. Cada pestaña filtra una fórmula.
                                     </p>
                                 </div>
                                 <span className="rounded-full bg-[#f1f5f9] px-3 py-1 text-xs font-bold text-[#183659]">
@@ -1376,10 +1375,10 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                     )}
 
                     <div
-                        className={`mb-2 overflow-hidden rounded-lg border bg-white shadow-[0_8px_18px_rgba(24,54,89,0.06)] ${accionActualPanelClass}`}
+                        className={`mb-4 overflow-hidden rounded-2xl border bg-white shadow-[0_6px_20px_rgba(24,54,89,0.04)] ${accionActualPanelClass}`}
                     >
                         <div className={`h-0.5 w-full ${accionActualAccentClass}`} />
-                        <div className="flex flex-col gap-2 px-3 py-1.5 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
                             <div className="min-w-0">
                                 <p className="text-[10px] font-bold uppercase tracking-[0.10em] opacity-70">
                                     Estado actual del equipo
@@ -1406,8 +1405,8 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                                 </div>
                             </div>
 
-                            <div className="grid gap-1 text-[10px] font-bold sm:grid-cols-3 lg:min-w-[420px]">
-                                <div className="rounded-md bg-white/65 px-2 py-1">
+                            <div className="grid gap-2 text-xs font-semibold sm:grid-cols-3 lg:min-w-[480px]">
+                                <div className="rounded-xl border border-slate-100 bg-white/80 px-3 py-2">
                                     <span className="block text-[10px] uppercase tracking-[0.14em] opacity-60">
                                         Desde
                                     </span>
@@ -1429,7 +1428,7 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                         </div>
                     </div>
 
-                    <div className="grid gap-2 rounded-xl border border-[#dbe4ee] bg-white px-3 py-2 shadow-[0_12px_28px_rgba(24,54,89,0.08)] lg:grid-cols-[1fr_auto] lg:items-center">
+                    <div className="grid gap-2 rounded-2xl border border-[#dce8f0] bg-white p-3 shadow-[0_6px_20px_rgba(24,54,89,0.04)] lg:grid-cols-[1fr_auto] lg:items-center">
                         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                             <ResumenInline
                                 icon={Box}
@@ -1461,17 +1460,17 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                     </div>
 
                     <section
-                        className={`mt-3 overflow-hidden rounded-xl border bg-white shadow-[0_14px_34px_rgba(24,54,89,0.10)] ${
+                        className={`mt-4 overflow-hidden rounded-2xl border bg-white shadow-[0_6px_22px_rgba(24,54,89,0.05)] ${
                             estaEnParo ? "border-red-200" : "border-[#dbe4ee]"
                         }`}
                     >
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eaf1f8] bg-gradient-to-r from-[#f8fafc] to-white px-3 py-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eaf1f8] bg-white px-4 py-4">
                             <div>
                                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#356a9f]">
                                     Seguimiento operativo
                                 </p>
                                 <h3 className="mt-0.5 text-base font-bold text-slate-900">
-                                    Cronograma de Procesos del Dia
+                                    Cronograma de procesos
                                 </h3>
                             </div>
                             <div className="flex flex-wrap gap-2">
@@ -1486,7 +1485,8 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                                 Cargando acciones...
                             </div>
                         ) : segmentos.length ? (
-                            <div className="p-3">
+                            <div className="p-3 sm:p-4">
+                                <p className="mb-3 text-xs text-slate-500">Desplázate horizontalmente para consultar todas las actividades.</p>
                                 {operadores.length > 0 && (
                                     <div className="mb-3 flex flex-wrap items-center gap-2" aria-label="Colores de operadores">
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Operadores</span>
@@ -1543,8 +1543,8 @@ function ResumenInline({ icon: Icon, label, value, tone }) {
     };
 
     return (
-        <div className={`flex min-w-0 items-center gap-2 rounded-lg border px-2.5 py-2 ${tonos[tone]}`}>
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/75">
+        <div className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-3 ${tonos[tone]}`}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/90">
                 <Icon size={14} />
             </span>
             <div className="min-w-0">
@@ -1673,7 +1673,7 @@ function FormulaTabs({
 
 function FormulaSummary({ label, value, tone = "normal" }) {
     return (
-        <div className="min-w-0 rounded-lg bg-[#f8fafc] px-3 py-1.5">
+        <div className="min-w-0 rounded-xl border border-slate-100 bg-[#f8fafc] px-3 py-2.5">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 {label}
             </p>
@@ -1754,7 +1754,7 @@ function Cronograma({ segmentos, columnas, enParoActual, coloresOperadores }) {
         .join(" ")}`;
 
     return (
-        <div className="overflow-x-auto rounded-xl border border-[#dbe4ee] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+        <div className="overflow-x-auto rounded-xl border border-[#dbe4ee] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]" tabIndex={0} aria-label="Cronograma de actividades; desplázate horizontalmente para ver más columnas">
             <div
                 className="min-w-max bg-white text-xs"
                 style={{ display: "grid", gridTemplateColumns }}
@@ -1820,7 +1820,7 @@ function Cronograma({ segmentos, columnas, enParoActual, coloresOperadores }) {
                                     className={`sticky left-0 z-10 flex min-h-12 items-center gap-2 border-b border-r border-[#dbe4ee] px-3 py-1.5 text-xs font-bold leading-tight shadow-[4px_0_10px_rgba(15,23,42,0.03)] ${tone.bg} ${tone.text}`}
                                 >
                                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone.dot}`} />
-                                    <span className="truncate">{fila}</span>
+                                    <span className="break-words">{fila}</span>
                                 </div>
                             );
                         })()}
