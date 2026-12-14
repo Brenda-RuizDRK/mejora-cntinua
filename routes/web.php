@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/reportes/extrusion', [\App\Http\Controllers\ReportesExtrusionController::class, 'index'])->name('reportes.extrusion');
     Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
     Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+    Route::patch('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
     Route::patch('/usuarios/{usuario}/rol', [UsuarioController::class, 'updateRole'])->name('usuarios.rol.update');
     Route::get('/extruion', [ExtruisionController::class, 'index'])->name('extrusion.index');
     Route::get('/extruion', [ExtruisionController::class, 'index'])->name('extrusion.index');
