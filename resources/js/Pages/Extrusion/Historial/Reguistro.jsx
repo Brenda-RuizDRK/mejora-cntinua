@@ -88,15 +88,15 @@ export default function Reguistro() {
         <AuthenticatedLayout>
             <Head title="Historial de extrusion" />
             <div className="mx-auto max-w-screen-2xl px-4 py-7 sm:px-6">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div><p className="text-xs font-bold uppercase tracking-widest text-[#47739a]">Extrusion / Consultas</p>
-                        <h1 className="mt-1 text-3xl font-semibold tracking-normal text-slate-900">Historial de extrusion</h1>
-                        <p className="mt-2 text-sm text-slate-500">Consulta los movimientos registrados en produccion.</p>
+                <section className="rounded-2xl border border-[#d9e8f2] bg-white p-5 shadow-sm sm:p-6" aria-label="Consulta del historial">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div><p className="text-xs font-bold uppercase tracking-widest text-[#47739a]">Extrusión / Consultas</p>
+                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Historial de extrusión</h1>
+                        <p className="mt-2 text-sm text-slate-500">Consulta los movimientos registrados en producción.</p>
                     </div>
                     <button type="button" onClick={handleExport} className="inline-flex items-center gap-2 rounded-xl bg-[#28705f] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#205d4e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#28705f]"><RiFileExcel2Fill size={19} /> Descargar Excel completo</button>
-                </div>
-                <section className="mt-6 rounded-2xl border border-[#d3e1df] bg-gradient-to-r from-[#edf5f3] to-white p-5 shadow-sm" aria-label="Filtros del historial">
-                    <div className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-800"><Filter size={17} className="text-[#397c78]" /> Filtros de busqueda</div>
+                    </div>
+                    <div className="mb-4 mt-6 flex items-center gap-2 border-t border-slate-100 pt-5 text-sm font-bold text-slate-800"><Filter size={17} className="text-[#397c78]" /> Filtros de búsqueda</div>
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(250px,2fr)_1fr_1fr_auto] xl:items-end">
                         <label className="block text-sm font-medium text-slate-700">Buscar<div className="relative mt-1.5"><Search size={17} className="pointer-events-none absolute left-3 top-3 text-slate-400" /><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Producto, orden, operador..." className={control + " pl-10"} /></div></label>
                         <label className="block text-sm font-medium text-slate-700">Maquina<select value={filtroMaquina} onChange={(e) => setFiltroMaquina(e.target.value)} className={control + " mt-1.5"}><option value="">Todas las maquinas</option>{maquinas.map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
