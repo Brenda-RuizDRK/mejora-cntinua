@@ -22,6 +22,8 @@ Route::get('/productos-etiqueta', [ReporteProcesoExtrusionController::class, 'pr
 Route::middleware('auth')->group(function () {
     Route::get('/reportes/extrusion', [\App\Http\Controllers\ReportesExtrusionController::class, 'index'])->name('reportes.extrusion');
     Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+    Route::patch('/usuarios/{usuario}/rol', [UsuarioController::class, 'updateRole'])->name('usuarios.rol.update');
     Route::get('/extruion', [ExtruisionController::class, 'index'])->name('extrusion.index');
     Route::get('/extruion', [ExtruisionController::class, 'index'])->name('extrusion.index');
     Route::get('/extrusion/54_2', [ExtruisionController::class, 'view54_2'])->name('extrusion.view54_2');
