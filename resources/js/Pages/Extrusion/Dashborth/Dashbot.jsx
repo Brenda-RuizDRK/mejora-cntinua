@@ -1280,12 +1280,12 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4">
             <section
                 role="dialog" aria-modal="true" aria-label={`Detalle de ${item.nombre}`}
-                className={`flex max-h-[94dvh] min-w-0 w-full max-w-[1440px] flex-col overflow-hidden rounded-[22px] border bg-[#f1f6fa] shadow-[0_30px_90px_rgba(15,23,42,0.32)] ${
+                className={`flex max-h-[94dvh] min-w-0 w-full max-w-[1440px] flex-col overflow-hidden rounded-2xl border bg-[#f4f8fb] shadow-[0_30px_90px_rgba(15,23,42,0.32)] ${
                     estaEnParo ? "border-red-300" : "border-[#dbe4ee]"
                 }`}
             >
                 {estaEnParo && (
-                    <div className="flex shrink-0 items-center justify-between gap-3 bg-[#c82d35] px-5 py-2.5 text-white">
+                    <div className="flex shrink-0 items-center justify-between gap-3 bg-[#bd2934] px-5 py-2 text-white">
                         <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em]">
                             <BellRing size={14} />
                             Equipo en paro
@@ -1301,7 +1301,7 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                 <header
                     className={`flex shrink-0 items-start justify-between gap-4 border-b px-5 py-4 ${
                         estaEnParo
-                            ? "border-red-100 bg-white"
+                            ? "border-red-100 bg-gradient-to-r from-white to-[#fff9f9]"
                             : "border-[#dbe4ee] bg-white text-slate-900"
                     }`}
                 >
@@ -1344,8 +1344,8 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
 
                 <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5">
                     {formulasTabs.length > 1 && (
-                        <div className="mb-4 rounded-2xl border border-[#dce8f0] bg-white p-4 shadow-[0_6px_20px_rgba(24,54,89,0.04)]">
-                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <div className="mb-4 rounded-2xl border border-[#dce8f0] bg-white p-4 sm:p-5 shadow-[0_6px_20px_rgba(24,54,89,0.04)]">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                                 <div>
                                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#2c5d8d]">
                                         Vista por fórmula
@@ -1412,13 +1412,13 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                                     </span>
                                     {item.tiempo}
                                 </div>
-                                <div className="rounded-md bg-white/65 px-2 py-1">
+                                <div className="rounded-xl border border-slate-100 bg-white/80 px-3 py-2">
                                     <span className="block text-[10px] uppercase tracking-[0.14em] opacity-60">
                                         Formula
                                     </span>
                                     {formulaEtiqueta}
                                 </div>
-                                <div className="rounded-md bg-white/65 px-2 py-1">
+                                <div className="rounded-xl border border-slate-100 bg-white/80 px-3 py-2">
                                     <span className="block text-[10px] uppercase tracking-[0.14em] opacity-60">
                                         Operador
                                     </span>
@@ -1428,8 +1428,8 @@ function DetalleExtrusorModal({ item, acciones, cargando, onClose }) {
                         </div>
                     </div>
 
-                    <div className="grid gap-2 rounded-2xl border border-[#dce8f0] bg-white p-3 shadow-[0_6px_20px_rgba(24,54,89,0.04)] lg:grid-cols-[1fr_auto] lg:items-center">
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded-2xl border border-[#dce8f0] bg-white p-3 shadow-[0_6px_20px_rgba(24,54,89,0.04)]">
+                        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                             <ResumenInline
                                 icon={Box}
                                 label="Produccion"
@@ -1754,12 +1754,12 @@ function Cronograma({ segmentos, columnas, enParoActual, coloresOperadores }) {
         .join(" ")}`;
 
     return (
-        <div className="overflow-x-auto rounded-xl border border-[#dbe4ee] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]" tabIndex={0} aria-label="Cronograma de actividades; desplázate horizontalmente para ver más columnas">
+        <div className="max-w-full overflow-x-auto rounded-xl border border-[#dbe4ee] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]" tabIndex={0} aria-label="Cronograma de actividades; desplázate horizontalmente para ver más columnas">
             <div
                 className="min-w-max bg-white text-xs"
                 style={{ display: "grid", gridTemplateColumns }}
             >
-                <div className="sticky left-0 z-20 border-b border-r border-[#dbe4ee] bg-blue-50 px-4 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-900">
+                <div className="sticky left-0 z-20 border-b border-r border-[#dbe4ee] bg-[#eaf3fa] px-4 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-900">
                     Actividad
                 </div>
                 {segmentos.map((segmento, segmentoIndex) => {
@@ -1770,8 +1770,8 @@ function Cronograma({ segmentos, columnas, enParoActual, coloresOperadores }) {
                             key={`head-${segmento.id}`}
                             className={`border-b border-r px-2 py-2 text-center ${
                                 segmento.esCambio
-                                    ? "border-[#bfd7ee] bg-[#eaf1f8]"
-                                    : "border-[#dbe4ee] bg-[#f1f5f9]"
+                                    ? "border-[#d6e5f0] bg-[#edf5fa]"
+                                    : "border-[#dbe4ee] bg-[#f7fafc]"
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1">
@@ -1847,11 +1847,6 @@ function Cronograma({ segmentos, columnas, enParoActual, coloresOperadores }) {
                                                 : "border-[#eaf1f8] bg-slate-50/45"
                                     }`}
                                 >
-                                    {segmento.esCambio && segmentoIndex > 0 && (
-                                        <span className="absolute -left-2 top-1/2 z-10 flex h-4 w-4 -translate-y-1/2 items-center justify-center rounded-full bg-[#28609a] text-[10px] font-bold text-white shadow-[0_4px_10px_rgba(40,96,154,0.28)]">
-                                            &gt;
-                                        </span>
-                                    )}
                                     {visible && (
                                         <span
                                             className={`cronograma-segment-in relative flex min-h-10 w-full flex-col justify-center rounded-lg border py-1.5 pl-3 pr-2 text-left font-bold leading-tight ring-1 ring-white/85 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_18px_rgba(15,23,42,0.12)] ${
@@ -1866,11 +1861,6 @@ function Cronograma({ segmentos, columnas, enParoActual, coloresOperadores }) {
                                             style={{ animationDelay: `${Math.min(segmentoIndex * 45, 360)}ms` }}
                                             title={`${segmento.cambioDesdeAnterior} | ${segmento.estilo.label} | ${rango || "Sin hora"} | ${formatoDuracion(segmento.duracion)} | ${detalle || "Sin comentario"}`}
                                         >
-                                            {segmento.esCambio && (
-                                                <span className="absolute right-1.5 top-1.5 rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#234d78] shadow-sm ring-1 ring-[#dbe4ee]">
-                                                    Cambio
-                                                </span>
-                                            )}
                                             <span
                                                 className={`absolute inset-x-0 top-0 h-1 ${
                                                     paroHistorico
@@ -1893,7 +1883,7 @@ function Cronograma({ segmentos, columnas, enParoActual, coloresOperadores }) {
                                                     {formatoDuracion(segmento.duracion)}
                                                 </span>
                                                 {segmento.esCambio && (
-                                                    <span className="inline-flex max-w-full truncate rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#234d78] shadow-sm ring-1 ring-[#dbe4ee]">
+                                                    <span className="inline-flex max-w-full break-words rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#234d78] shadow-sm ring-1 ring-[#dbe4ee]">
                                                         {segmento.cambioDesdeAnterior}
                                                     </span>
                                                 )}
