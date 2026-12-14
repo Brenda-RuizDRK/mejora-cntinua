@@ -12,9 +12,14 @@ export default function Cards() {
     }, [busqueda]);
 
     return (
-        <section className="mt-6" aria-label="Listado de extrusores">
-            <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-[#d9e8f2] bg-white p-4 shadow-sm sm:p-5">
-                <div><p className="text-sm font-bold text-slate-800">Selecciona una máquina</p><p aria-live="polite" className="mt-1 text-xs text-slate-500">{maquinas.length} de {ExtrusoresData.length} extrusores</p></div>
+        <section aria-label="Listado de extrusores">
+            <div className="flex flex-wrap items-end justify-between gap-5 rounded-2xl border border-[#d9e8f2] bg-white p-5 shadow-sm sm:p-6">
+                <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-[#47739a]">Operaciones / Producción</p>
+                    <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Extrusores</h1>
+                    <p className="mt-2 text-sm text-slate-500">Selecciona una máquina para consultar y registrar su producción.</p>
+                    <p aria-live="polite" className="mt-2 text-xs font-semibold text-[#47739a]">{maquinas.length} de {ExtrusoresData.length} extrusores</p>
+                </div>
                 <label className="w-full text-xs font-semibold text-slate-600 sm:w-72">Buscar extrusor
                     <span className="relative mt-1.5 block"><Search aria-hidden="true" size={17} className="pointer-events-none absolute left-3 top-3 text-slate-400" /><input type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Ej. 54 II o BUSS" className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-800 focus:border-[#2876a1] focus:ring-2 focus:ring-sky-100" />{busqueda && <button type="button" onClick={() => setBusqueda("")} aria-label="Limpiar b?squeda" className="absolute right-2 top-1.5 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><X size={16} /></button>}</span>
                 </label>
