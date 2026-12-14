@@ -46,6 +46,27 @@ class UsuarioController extends Controller
         return redirect()->route('usuarios.index');
     }
 
+    public function update(Request $request, Usuario $usuario)
+    {
+        abort_unless($this->canCreateUsers($request), 403);
+
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'apellido' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:255', 'regex:/\A[A-Za-z0-9_.-]+\z/', Rule::unique((new Usuario)->getTable(), 'username')->ignore($usuario->getKey(), $usuario->getKeyName())],
+            'password' => ['nullable', 'string', 'min:8', 'max:255', 'confirmed'],
+        ]);
+
+        if (!empty($validated['password'])) {
+            $validated['password'] = Hash::make($validated['password']);
+        } else {
+            unset($validated['password']);
+        }
+        $usuario->update($validated);
+
+        return redirect()->route('usuarios.index');
+    }
+
     public function updateRole(Request $request, Usuario $usuario)
     {
         abort_unless($this->canCreateUsers($request), 403);
