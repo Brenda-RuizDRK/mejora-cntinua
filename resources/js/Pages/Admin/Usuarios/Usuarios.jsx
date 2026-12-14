@@ -1,6 +1,6 @@
 ﻿import React, { useMemo, useState } from "react";
 import { Head, useForm } from "@inertiajs/react";
-import { ArrowLeft, LockKeyhole, Search, ShieldCheck, Users, UserPlus } from "lucide-react";
+import { ArrowLeft, ChevronDown, KeyRound, LockKeyhole, Pencil, Search, ShieldCheck, Users, UserPlus, X } from "lucide-react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 
 export default function Usuarios({ usuarios = [], roles = [], canCreate = false }) {
@@ -8,8 +8,43 @@ export default function Usuarios({ usuarios = [], roles = [], canCreate = false 
     const [created, setCreated] = useState(false);
     const [editingUser, setEditingUser] = useState(null);
     const [roleUpdated, setRoleUpdated] = useState(false);
+    const [accountUser, setAccountUser] = useState(null);
+    const [accountUpdated, setAccountUpdated] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const dialogRef = React.useRef(null);
+    const roleDialogRef = React.useRef(null);
+    React.useEffect(() => {
+        const dialog = dialogRef.current;
+        if (accountUser && dialog && !dialog.open) dialog.showModal();
+        if (!accountUser && dialog?.open) dialog.close();
+    }, [accountUser]);
+    React.useEffect(() => {
+        const dialog = roleDialogRef.current;
+        if (editingUser && dialog && !dialog.open) dialog.showModal();
+        if (!editingUser && dialog?.open) dialog.close();
+    }, [editingUser]);
+    const accountForm = useForm({ nombre: "", apellido: "", username: "", password: "", password_confirmation: "" });
+    const startAccountEdit = (user) => {
+        setAccountUpdated(false);
+        setShowPassword(false);
+        setEditingUser(null);
+        accountForm.clearErrors();
+        accountForm.setData({ nombre: user.nombre || "", apellido: user.apellido || "", username: user.username || "", password: "", password_confirmation: "" });
+        setAccountUser(user);
+    };
+    const closeAccountEdit = () => { setAccountUser(null); accountForm.reset(); accountForm.clearErrors(); };
+    const saveAccount = (event) => {
+        event.preventDefault();
+        accountForm.patch(route("usuarios.update", accountUser.id), {
+            preserveScroll: true,
+            onSuccess: () => { closeAccountEdit(); setAccountUpdated(true); },
+            onFinish: () => accountForm.reset("password", "password_confirmation"),
+        });
+    };
     const roleForm = useForm({ rol_id: "" });
+    const closeRoleEdit = () => { setEditingUser(null); roleForm.clearErrors(); };
     const startRoleEdit = (user) => {
+        closeAccountEdit();
         setRoleUpdated(false);
         roleForm.clearErrors();
         roleForm.setData("rol_id", String(user.rol_id ?? ""));
@@ -44,6 +79,8 @@ export default function Usuarios({ usuarios = [], roles = [], canCreate = false 
     const currentPage = Math.min(page, totalPages);
     const start = (currentPage - 1) * perPage;
     const visibleUsers = filtered.slice(start, start + perPage);
+    const roleColors = ["bg-blue-100 text-blue-800", "bg-violet-100 text-violet-800", "bg-teal-100 text-teal-800", "bg-amber-100 text-amber-800", "bg-rose-100 text-rose-800", "bg-indigo-100 text-indigo-800"];
+    const roleColor = (user) => user.rol_id ? roleColors[Math.abs(Number(user.rol_id) || 0) % roleColors.length] : "bg-slate-100 text-slate-600";
 
     if (canCreate && showForm) {
         return (
@@ -95,8 +132,48 @@ export default function Usuarios({ usuarios = [], roles = [], canCreate = false 
                     </div></div>
                 </div>
                 {roleUpdated && <div role="status" className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">Rol actualizado correctamente.</div>}
+                {accountUpdated && <div role="status" className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">Usuario actualizado correctamente.</div>}
+                {canCreate && accountUser && <dialog ref={dialogRef} onCancel={(event) => { event.preventDefault(); if (!accountForm.processing) closeAccountEdit(); }} aria-labelledby="edit-user-title" className="fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-[460px] overflow-hidden bg-white p-0 shadow-2xl backdrop:bg-slate-950/40">
+                    <div className="flex h-full flex-col">
+                    <div className="flex items-start justify-between gap-4 border-b border-[#e5eef4] bg-[#f5f9fc] px-5 py-5 sm:px-7">
+                        <div className="flex min-w-0 items-center gap-4">
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e2f1f8] text-[#246b91]"><Pencil size={21} aria-hidden="true" /></span>
+                            <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#59819a]">Administración de cuenta</p><h2 id="edit-user-title" className="mt-1 text-xl font-bold text-[#173d58]">Editar usuario</h2><p className="mt-1 break-words text-sm text-slate-500">{accountUser.nombre} {accountUser.apellido} · {accountUser.username}</p></div>
+                        </div>
+                        <button type="button" onClick={closeAccountEdit} disabled={accountForm.processing} aria-label="Cerrar edición" className="rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-50"><X size={20} /></button>
+                    </div>
+                    <form onSubmit={saveAccount} className="flex min-h-0 flex-1 flex-col">
+                      <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-7">
+                        <div><h3 className="text-base font-bold text-[#173d58]">Datos de la cuenta</h3><p className="mt-1 text-sm text-slate-500">Actualiza la información con la que se identifica el usuario.</p></div>
+                        <div className="mt-5 grid gap-4">
+                            {[["nombre", "Nombre"], ["apellido", "Apellido"], ["username", "Usuario"]].map(([key, label]) => <label key={key} className="text-sm font-semibold text-slate-700">{label}<input className={fieldClass} value={accountForm.data[key]} onChange={(event) => accountForm.setData(key, event.target.value)} maxLength={255} required />{accountForm.errors[key] && <span role="alert" className="mt-1 block text-xs text-red-700">{accountForm.errors[key]}</span>}</label>)}
+                        </div>
+                        <div className="mt-7 rounded-2xl border border-[#dceaf1] bg-[#f7fbfd] p-4 sm:p-5">
+                            <button type="button" aria-expanded={showPassword} aria-controls="password-fields" onClick={() => { if (showPassword) { accountForm.setData((data) => ({ ...data, password: "", password_confirmation: "" })); accountForm.clearErrors("password"); } setShowPassword(!showPassword); }} className="flex w-full items-center gap-3 text-left"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#307b94] shadow-sm"><KeyRound size={19} aria-hidden="true" /></span><span className="flex-1"><span className="block text-sm font-bold text-[#173d58]">Restablecer contraseña</span><span className="mt-1 block text-xs text-slate-500">Opcional · Mínimo 8 caracteres</span></span><ChevronDown size={18} className={`text-slate-500 transition ${showPassword ? "rotate-180" : ""}`} /></button>
+                            {showPassword && <div id="password-fields" className="mt-4 grid gap-4"><p className="text-xs leading-5 text-slate-500">Déjala vacía para conservar la contraseña actual.</p><label className="text-sm font-semibold text-slate-700">Nueva contraseña<input className={fieldClass} type="password" autoComplete="new-password" minLength={8} value={accountForm.data.password} onChange={(event) => accountForm.setData("password", event.target.value)} />{accountForm.errors.password && <span role="alert" className="mt-1 block text-xs text-red-700">{accountForm.errors.password}</span>}</label><label className="text-sm font-semibold text-slate-700">Confirmar contraseña<input className={fieldClass} type="password" autoComplete="new-password" minLength={8} value={accountForm.data.password_confirmation} onChange={(event) => accountForm.setData("password_confirmation", event.target.value)} /></label></div>}
+                        </div>
+                      </div>
+                        <div className="flex shrink-0 gap-3 border-t border-slate-200 bg-white p-5"><button type="button" disabled={accountForm.processing} onClick={closeAccountEdit} className="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Cancelar</button><button type="submit" disabled={accountForm.processing} className="flex-1 rounded-xl bg-[#1d628d] px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#174c6d] disabled:opacity-50">{accountForm.processing ? "Guardando..." : "Guardar cambios"}</button></div>
+                    </form>
+                    </div>
+                </dialog>}
                 {created && <div role="status" className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">Usuario creado correctamente.</div>}
-                {canCreate && editingUser && <section aria-labelledby="change-role-title" className="mt-6 rounded-2xl border border-[#cbe1ee] bg-white p-5 shadow-sm sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="change-role-title" className="text-lg font-bold text-[#173d58]">Cambiar rol</h2><p className="mt-1 text-sm text-slate-600">Usuario: <strong>{editingUser.nombre} {editingUser.apellido}</strong> ({editingUser.username})</p><p className="mt-1 text-xs text-slate-500">Rol actual: {editingUser.rol?.name || "Sin rol"}</p></div></div><form onSubmit={saveRole} className="mt-4 flex flex-wrap items-end gap-3"><label className="w-full text-sm font-semibold text-slate-700 sm:max-w-xs">Nuevo rol<select autoFocus value={roleForm.data.rol_id} onChange={(event) => roleForm.setData("rol_id", event.target.value)} disabled={roleForm.processing} required className={fieldClass}><option value="">Selecciona un rol</option>{roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select>{roleForm.errors.rol_id && <span role="alert" className="mt-1 block text-xs text-red-700">{roleForm.errors.rol_id}</span>}</label><button type="submit" disabled={roleForm.processing || !roleForm.data.rol_id} className="rounded-xl bg-[#286a94] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#205879] disabled:opacity-50">{roleForm.processing ? "Guardando..." : "Guardar rol"}</button><button type="button" disabled={roleForm.processing} onClick={() => { setEditingUser(null); roleForm.clearErrors(); }} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Cancelar</button></form></section>}
+                {canCreate && editingUser && <dialog ref={roleDialogRef} onCancel={(event) => { event.preventDefault(); if (!roleForm.processing) closeRoleEdit(); }} aria-labelledby="change-role-title" className="fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-[460px] overflow-hidden bg-white p-0 shadow-2xl backdrop:bg-slate-950/40">
+                    <div className="flex h-full flex-col">
+                        <div className="flex items-start justify-between gap-4 border-b border-[#e5eef4] bg-[#f5f9fc] px-5 py-5 sm:px-7">
+                            <div className="flex min-w-0 items-center gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e2f1f8] text-[#246b91]"><ShieldCheck size={22} aria-hidden="true" /></span><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#59819a]">Administración de cuenta</p><h2 id="change-role-title" className="mt-1 text-xl font-bold text-[#173d58]">Cambiar rol</h2><p className="mt-1 break-words text-sm text-slate-500">{editingUser.nombre} {editingUser.apellido} · {editingUser.username}</p></div></div>
+                            <button type="button" onClick={closeRoleEdit} disabled={roleForm.processing} aria-label="Cerrar cambio de rol" className="rounded-lg p-2 text-slate-400 hover:bg-white hover:text-slate-700 disabled:opacity-50"><X size={20} /></button>
+                        </div>
+                        <form onSubmit={saveRole} className="flex min-h-0 flex-1 flex-col">
+                            <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-7">
+                                <h3 className="text-base font-bold text-[#173d58]">Acceso del usuario</h3><p className="mt-1 text-sm leading-6 text-slate-500">Selecciona el rol que corresponde a esta cuenta.</p>
+                                <div className="mt-5 rounded-2xl border border-[#dceaf1] bg-[#f7fbfd] p-4"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rol actual</p><span className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${roleColor(editingUser)}`}>{editingUser.rol?.name || "Sin rol"}</span></div>
+                                <label className="mt-6 block text-sm font-semibold text-slate-700">Nuevo rol<select autoFocus value={roleForm.data.rol_id} onChange={(event) => roleForm.setData("rol_id", event.target.value)} disabled={roleForm.processing} required className={fieldClass}><option value="">Selecciona un rol</option>{roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select>{roleForm.errors.rol_id && <span role="alert" className="mt-1 block text-xs text-red-700">{roleForm.errors.rol_id}</span>}</label>
+                            </div>
+                            <div className="flex shrink-0 gap-3 border-t border-slate-200 bg-white p-5"><button type="button" disabled={roleForm.processing} onClick={closeRoleEdit} className="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Cancelar</button><button type="submit" disabled={roleForm.processing || !roleForm.data.rol_id} className="flex-1 rounded-xl bg-[#1d628d] px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#174c6d] disabled:opacity-50">{roleForm.processing ? "Guardando..." : "Guardar rol"}</button></div>
+                        </form>
+                    </div>
+                </dialog>}
                 <section className="mt-6 overflow-hidden rounded-2xl border border-[#dbe8f2] bg-white shadow-sm">
                     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#dbe8f2] bg-gradient-to-r from-[#dbeefa] via-[#eff8fd] to-white p-5">
                         <div><h2 className="text-lg font-bold text-slate-900">Directorio de usuarios</h2><p className="mt-1 text-sm text-slate-500">{filtered.length} de {usuarios.length} usuarios</p></div>
@@ -105,11 +182,11 @@ export default function Usuarios({ usuarios = [], roles = [], canCreate = false 
                         </label>
                     </div>
                     <div className="overflow-x-auto"><table className="min-w-full text-left text-sm">
-                        <thead className="bg-[#286a94] text-xs uppercase tracking-wide text-white"><tr>{["ID", "Nombre", "Apellido", "Usuario", "Rol", ...(canCreate ? ["Acciones"] : [])].map((label) => <th key={label} scope="col" className="whitespace-nowrap border-b border-[#205879] px-5 py-3 font-bold">{label}</th>)}</tr></thead>
-                        <tbody className="divide-y divide-[#dfedf5]">{filtered.length ? visibleUsers.map((user) => <tr key={user.id} className="text-slate-700 transition hover:bg-[#e7f5fc]">
-                            <td className="px-5 py-4 text-slate-500">{user.id}</td><td className="px-5 py-4 font-semibold text-slate-900">{user.nombre || "—"}</td><td className="px-5 py-4">{user.apellido || "—"}</td><td className="px-5 py-4">{user.username || "—"}</td><td className="px-5 py-4"><span className="inline-flex rounded-full bg-[#c7ece9] px-2.5 py-1 text-xs font-semibold text-[#125a61]">{user.rol?.name || "Sin rol"}</span></td>
-                            {canCreate && <td className="whitespace-nowrap px-5 py-4"><button type="button" onClick={() => startRoleEdit(user)} disabled={roleForm.processing} className="rounded-lg border border-[#c9e0ed] px-3 py-2 text-xs font-semibold text-[#236c96] hover:bg-sky-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Cambiar rol<span className="sr-only"> de {user.nombre} {user.apellido}</span></button></td>}
-                        </tr>) : <tr><td colSpan={canCreate ? 6 : 5} className="px-5 py-12 text-center text-slate-500">No se encontraron usuarios.</td></tr>}</tbody>
+                        <thead className="bg-[#edf5fa] text-xs uppercase tracking-wide text-[#456b83]"><tr>{["ID", "Nombre", "Usuario", "Rol", ...(canCreate ? ["Acciones"] : [])].map((label) => <th key={label} scope="col" className="whitespace-nowrap border-b border-[#dbe8f2] px-5 py-3 font-bold">{label}</th>)}</tr></thead>
+                        <tbody className="divide-y divide-slate-100">{filtered.length ? visibleUsers.map((user) => <tr key={user.id} className="text-slate-700 transition hover:bg-[#f4f9fc]">
+                            <td className="px-5 py-3 text-slate-500">{user.id}</td><td className="px-5 py-3"><div className="flex items-center gap-3"><span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e6f1f8] text-xs font-bold uppercase text-[#286a94]">{[user.nombre, user.apellido].map((part) => String(part || "").trim().charAt(0)).join("") || "?"}</span><span className="font-semibold text-slate-900">{[user.nombre, user.apellido].filter(Boolean).join(" ") || "—"}</span></div></td><td className="px-5 py-3">{user.username || "—"}</td><td className="px-5 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${roleColor(user)}`}>{user.rol?.name || "Sin rol"}</span></td>
+                            {canCreate && <td className="whitespace-nowrap px-5 py-3"><div className="flex gap-1"><button type="button" onClick={() => startAccountEdit(user)} disabled={accountForm.processing} aria-label={`Editar ${user.nombre} ${user.apellido}`} title="Editar usuario" className="rounded-lg p-2 text-[#236c96] hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"><Pencil size={17} /></button><button type="button" onClick={() => startRoleEdit(user)} disabled={roleForm.processing} aria-label={`Cambiar rol de ${user.nombre} ${user.apellido}`} title="Cambiar rol" className="rounded-lg p-2 text-[#236c96] hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"><ShieldCheck size={18} /></button></div></td>}
+                        </tr>) : <tr><td colSpan={canCreate ? 5 : 4} className="px-5 py-12 text-center text-slate-500">No se encontraron usuarios.</td></tr>}</tbody>
                     </table></div>
                     <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#dbe8f2] bg-[#f7fafc] px-5 py-4" aria-label="Paginación de usuarios">
                         <p className="text-sm text-slate-600" aria-live="polite">{filtered.length ? `Mostrando ${start + 1}–${Math.min(start + perPage, filtered.length)} de ${filtered.length} usuarios` : "Sin usuarios para mostrar"}</p>
