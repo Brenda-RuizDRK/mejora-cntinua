@@ -77,6 +77,12 @@ class ReportesExtrusionController extends Controller
             'excluded' => $excluded,
             'paros' => $stops->sortByDesc(fn ($stop) => $stop['segundos'] ?? -1)->take(10)->values(),
             'paros_sin_duracion' => $stops->whereNull('segundos')->count(),
+            'motivos_paro' => $stops->groupBy('motivo')->map(fn ($group, $reason) => [
+                'motivo' => $reason,
+                'cantidad' => $group->count(),
+                'segundos' => $group->sum('segundos'),
+                'sin_duracion' => $group->whereNull('segundos')->count(),
+            ])->sortByDesc('segundos')->values(),
             'por_producto' => $rows->groupBy(fn ($a) => ($a->reporteProcesoExtrude?->etiquetaProduccion?->producto2?->nombre ?: 'Sin producto').' / '.($a->operador ?: 'Sin operador').' / '.($a->reporteProcesoExtrude?->maquina ?: 'Sin m?quina'))->map(function ($group) { $a = $group->first(); $p = $a->reporteProcesoExtrude?->etiquetaProduccion?->producto2; return ['producto' => $p?->nombre ?: 'Sin producto', 'clave' => $p?->clave ?: 'Sin clave', 'operador' => $a->operador ?: 'Sin operador', 'maquina' => $a->reporteProcesoExtrude?->maquina ?: 'Sin m?quina', 'acciones' => $group->count(), 'kilos' => round($group->sum(fn ($a) => is_numeric($a->kilos) ? (float) $a->kilos : 0), 2)]; })->sortByDesc('acciones')->take(20)->values(),
             'por_dia' => $rows->groupBy(function ($a) { $d = trim((string) $a->fecha_inicio); foreach (['!d/m/Y', '!Y-m-d'] as $f) { try { $v = Carbon::createFromFormat($f, $d); if ($v) return $v->format('Y-m-d'); } catch (\Throwable $e) {} } return ''; })->map(fn ($group, $day) => ['fecha' => $day, 'acciones' => $group->count(), 'kilos' => round($group->sum(fn ($a) => is_numeric($a->kilos) ? (float) $a->kilos : 0), 2), 'paros' => $group->filter(fn ($a) => mb_strtolower(trim((string) $a->accion)) === 'paro')->count()])->sortByDesc('fecha')->take(14)->values(),
         ]);
