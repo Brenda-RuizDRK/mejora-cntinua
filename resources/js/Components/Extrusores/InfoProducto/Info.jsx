@@ -73,9 +73,9 @@ export default function Info({ maquina = "" }) {
     return (
         <section className="mt-8 rounded-2xl border border-[#dce9f1] bg-white p-5 shadow-[0_8px_24px_rgba(22,61,88,0.05)] sm:p-7">
             <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e8f4f8] text-[#287596]"><ClipboardList size={21} /></span><div><h2 className="text-lg font-bold text-[#173d58]">Registrar producción</h2><p className="mt-1 text-sm text-slate-500">Selecciona el producto y captura los datos del proceso.</p></div></div>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6 items-end">
+            <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-6">
                 {/* Producto */}
-                <div className="col-span-2 flex min-w-0 flex-col gap-1.5">
+                <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
                     <strong className="text-sm font-semibold text-slate-700">Producto:</strong>
                     <Select
                         value={productoSeleccionado}
@@ -186,7 +186,7 @@ export default function Info({ maquina = "" }) {
 
             <div className="mt-5 flex justify-end border-t border-slate-100 pt-5">
                 <button
-                    className="rounded-xl bg-[#1d628d] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#183b5e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                    className="w-full rounded-xl bg-[#1d628d] px-6 py-3 sm:w-auto text-sm font-semibold text-white shadow-sm transition hover:bg-[#183b5e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                     onClick={guardarInformacion}
                 >
                     Guardar Información
